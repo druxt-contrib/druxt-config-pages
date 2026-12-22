@@ -53,6 +53,20 @@ describe('DruxtConfigPages Nuxt module', () => {
     await NuxtModule.call(mock, options)
   })
 
+  test('Changed data changes the build', async () => {
+    const env = async (value) => {
+      mockData[0].attributes.field_bar = value
+      mock.options = { env: { FOO: 'bar' } }
+      await NuxtModule.call(mock, options)
+      return mock.options.env
+    }
+
+    const before = await env(true)
+    expect(before.FOO).toBe('bar')
+    expect(await env(true)).toEqual(before)
+    expect(await env(false)).not.toEqual(before)
+  })
+
   test('Errors', async () => {
     // Call Druxt module with no module options.
     delete options.configPages

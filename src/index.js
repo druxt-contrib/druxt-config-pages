@@ -1,3 +1,4 @@
+import { createHash } from 'crypto'
 import { DruxtClient } from 'druxt'
 import { resolve } from 'path'
 
@@ -39,6 +40,15 @@ const NuxtModule = async function (moduleOptions = {}) {
         `DruxtConfigPages: No data found for config page '${page}'.`
       )
     configPages[page] = data[0]
+  }
+
+  // `nuxt generate` reuses its last build unless the site's files or env change,
+  // so the data is hashed into the env.
+  this.options.env = {
+    ...this.options.env,
+    DRUXT_CONFIG_PAGES: createHash('sha256')
+      .update(JSON.stringify(configPages))
+      .digest('hex'),
   }
 
   // Enable Vuex Store.
